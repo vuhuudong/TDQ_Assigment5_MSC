@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Add Book – BookStore{% endblock %}
+{% block nav_books %}active{% endblock %}
+{% block content %}
+<div class="page" style="max-width:680px;">
+  <div class="page-header">
+    <h1 class="page-title">➕ Add New Book</h1>
+    <p class="page-subtitle">Fill in the details to add a new book to the catalog.</p>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-header-title">Book Details</span><a href="/books/" class="btn btn-outline btn-sm">← Back</a></div>
+    <div class="card-body">
+      <form method="POST" action="/books/add/">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-group full"><label>Title</label><input type="text" name="title" required placeholder="e.g. The Great Gatsby" /></div>
+          <div class="form-group full"><label>Author</label><input type="text" name="author" required placeholder="e.g. F. Scott Fitzgerald" /></div>
+          <div class="form-group"><label>Price ($)</label><input type="number" name="price" step="0.01" min="0" required placeholder="29.99" /></div>
+          <div class="form-group"><label>Stock</label><input type="number" name="stock" min="0" required placeholder="10" /></div>
+        </div>
+        <div class="form-actions" style="margin-top:20px;">
+          <button type="submit" class="btn btn-success">➕ Add Book</button>
+          <a href="/books/" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; background: #f5f5f5; }
+    h1 { color: #333; }
+    .card { background: white; border-radius: 8px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    label { font-weight: bold; display: block; margin-top: 12px; }
+    input { width: 100%; padding: 8px; margin: 6px 0 4px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+    button { background: #28a745; color: white; border: none; padding: 10px 24px; border-radius: 4px; cursor: pointer; font-size: 14px; margin-top: 12px; }
+    button:hover { background: #1e7e34; }
+    .nav a { display: inline-block; padding: 8px 16px; background: #6c757d; color: white; border-radius: 4px; margin-right: 8px; text-decoration: none; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="/">🏠 Home</a>
+    <a href="/books/">📖 Books</a>
+    <a href="/logout/" style="background:#dc3545">🚪 Logout</a>
+  </div>
+  {% if messages %}
+    {% for message in messages %}
+      <div class="card" style="border-left:4px solid #007bff; margin-bottom:16px;">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  <h1>➕ Add New Book</h1>
+  <div class="card">
+    <form method="POST" action="/books/add/">
+      {% csrf_token %}
+      <label>Title:</label>
+      <input type="text" name="title" required placeholder="Book title" />
+      <label>Author:</label>
+      <input type="text" name="author" required placeholder="Author name" />
+      <label>Price ($):</label>
+      <input type="number" name="price" step="0.01" min="0" required placeholder="29.99" />
+      <label>Stock:</label>
+      <input type="number" name="stock" min="0" required placeholder="10" />
+      <button type="submit">Add Book</button>
+    </form>
+  </div>
+</body>
+</html>

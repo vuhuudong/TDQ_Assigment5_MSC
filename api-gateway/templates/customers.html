@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Customers – BookStore{% endblock %}
+{% block nav_customers %}active{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1 class="page-title">👤 Customer Management</h1>
+      <p class="page-subtitle">All registered customers in the system.</p>
+    </div>
+    <a href="/customers/add/" class="btn btn-success">➕ Add Customer</a>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-header-title">Customers <span class="badge badge-blue">{{ customers|length }}</span></span></div>
+    {% if customers %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Cart</th></tr></thead>
+        <tbody>
+          {% for customer in customers %}
+          <tr>
+            <td><span class="badge badge-blue">#{{ customer.id }}</span></td>
+            <td><strong>{{ customer.name }}</strong></td>
+            <td>{{ customer.email }}</td>
+            <td><a href="/cart/{{ customer.id }}/" class="btn btn-outline btn-sm">🛒 View Cart</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="icon">👻</div><p>No customers yet.</p><a href="/customers/add/" class="btn btn-success">Add First Customer</a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; background: #f5f5f5; }
+    h1 { color: #333; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    th { background: #007bff; color: white; padding: 12px; text-align: left; }
+    td { padding: 10px 12px; border-bottom: 1px solid #eee; }
+    tr:last-child td { border-bottom: none; }
+    .nav a { display: inline-block; padding: 8px 16px; background: #6c757d; color: white; border-radius: 4px; margin-right: 8px; text-decoration: none; }
+    .nav { margin-bottom: 20px; }
+    a.btn { color: #007bff; text-decoration: none; }
+    .empty { background: white; padding: 20px; border-radius: 8px; text-align: center; color: #666; }
+    .add-btn { display: inline-block; padding: 8px 16px; background: #28a745; color: white; border-radius: 4px; text-decoration: none; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="/">🏠 Home</a>
+    <a href="/books/">📖 Books</a>
+    <a href="/logout/" style="background:#dc3545">🚪 Logout</a>
+    <a href="/customers/add/" style="background:#28a745">➕ Register Customer</a>
+  </div>
+  {% if messages %}
+    {% for message in messages %}
+      <div class="empty" style="margin-bottom:16px;">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  <h1>👤 Customers</h1>
+  {% if customers %}
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Email</th><th>Cart</th></tr>
+    </thead>
+    <tbody>
+      {% for customer in customers %}
+      <tr>
+        <td>{{ customer.id }}</td>
+        <td>{{ customer.name }}</td>
+        <td>{{ customer.email }}</td>
+        <td><a href="/cart/{{ customer.id }}/">🛒 View Cart</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No customers found. <a href="/customers/add/">Register the first customer</a>.</div>
+  {% endif %}
+</body>
+</html>

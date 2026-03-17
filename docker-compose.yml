@@ -1,0 +1,54 @@
+services:
+  book-service:
+    build: ./book-service
+    ports:
+      - "8002:8000"
+    networks:
+      - bookstore-net
+    volumes:
+      - books-data:/data
+
+  cart-service:
+    build: ./cart-service
+    ports:
+      - "8003:8000"
+    networks:
+      - bookstore-net
+    volumes:
+      - carts-data:/data
+    depends_on:
+      - book-service
+
+  customer-service:
+    build: ./customer-service
+    ports:
+      - "8001:8000"
+    networks:
+      - bookstore-net
+    volumes:
+      - customers-data:/data
+    depends_on:
+      - cart-service
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8000:8000"
+    networks:
+      - bookstore-net
+    volumes:
+      - books-data:/books-data
+      - customers-data:/customers-data
+      - carts-data:/carts-data
+    depends_on:
+      - book-service
+      - cart-service
+
+networks:
+  bookstore-net:
+    driver: bridge
+
+volumes:
+  books-data:
+  customers-data:
+  carts-data:

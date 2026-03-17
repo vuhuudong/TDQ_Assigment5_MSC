@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – BookStore{% endblock %}
+{% block content %}
+<div class="page">
+  {% if request.user.is_authenticated %}
+    <div class="page-header">
+      <h1 class="page-title">{% if is_admin %}⚙️ Admin Dashboard{% else %}🏠 Welcome back, {{ request.user.username }}{% endif %}</h1>
+      <p class="page-subtitle">{% if is_admin %}Manage books, customers and orders.{% else %}Browse books and manage your cart.{% endif %}</p>
+    </div>
+    {% if is_admin %}
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-value">{{ books_count }}</div><div class="stat-label">📖 Total Books</div></div>
+        <div class="stat-card"><div class="stat-value">{{ customers_count }}</div><div class="stat-label">👤 Total Customers</div></div>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="/books/" class="btn btn-primary">📖 Manage Books</a>
+        <a href="/books/add/" class="btn btn-success">➕ Add Book</a>
+        <a href="/customers/" class="btn btn-outline">👤 View Customers</a>
+        <a href="/customers/add/" class="btn btn-outline">➕ Add Customer</a>
+      </div>
+    {% else %}
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="/books/" class="btn btn-primary">📖 Browse Books</a>
+        <a href="/cart/{{ current_customer_id }}/" class="btn btn-outline">🛒 My Cart</a>
+      </div>
+    {% endif %}
+  {% else %}
+    <div style="max-width:600px;margin:80px auto;text-align:center;">
+      <div style="font-size:4rem;margin-bottom:20px;">📚</div>
+      <h1 style="font-size:2rem;font-weight:700;margin-bottom:10px;color:var(--gray-800);">BookStore Microservice</h1>
+      <p style="color:var(--gray-500);margin-bottom:32px;font-size:1.05rem;">A modern bookstore built on microservice architecture.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="/login/" class="btn btn-primary" style="padding:12px 32px;font-size:1rem;">Login</a>
+        <a href="/register/" class="btn btn-outline" style="padding:12px 32px;font-size:1rem;">Create Account</a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

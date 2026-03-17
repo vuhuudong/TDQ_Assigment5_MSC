@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Edit Book – BookStore{% endblock %}
+{% block nav_books %}active{% endblock %}
+{% block content %}
+<div class="page" style="max-width:680px;">
+  <div class="page-header">
+    <h1 class="page-title">✏️ Edit Book</h1>
+    <p class="page-subtitle">Update the book details below.</p>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-title">{{ book.title }}</span>
+      <a href="/books/" class="btn btn-outline btn-sm">← Back</a>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="/books/{{ book.id }}/edit/">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Title</label>
+            <input type="text" name="title" required value="{{ book.title }}" />
+          </div>
+          <div class="form-group full">
+            <label>Author</label>
+            <input type="text" name="author" required value="{{ book.author }}" />
+          </div>
+          <div class="form-group">
+            <label>Price ($)</label>
+            <input type="number" name="price" step="0.01" min="0" required value="{{ book.price }}" />
+          </div>
+          <div class="form-group">
+            <label>Stock</label>
+            <input type="number" name="stock" min="0" required value="{{ book.stock }}" />
+          </div>
+        </div>
+        <div class="form-actions" style="margin-top:20px;">
+          <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+          <a href="/books/" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

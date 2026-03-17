@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Books – BookStore{% endblock %}
+{% block nav_books %}active{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1 class="page-title">{% if is_admin %}📖 Book Management{% else %}📖 Browse Books{% endif %}</h1>
+      <p class="page-subtitle">{% if is_admin %}Add, edit or remove books in the catalog.{% else %}Find and add books to your cart.{% endif %}</p>
+    </div>
+    {% if is_admin %}
+      <a href="/books/add/" class="btn btn-success">➕ Add Book</a>
+    {% endif %}
+  </div>
+
+  <!-- Search bar -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-body" style="padding:14px 20px;">
+      <form method="GET" action="/books/" class="search-bar">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search by title or author…" style="max-width:340px;" />
+        <button type="submit" class="btn btn-primary">🔍 Search</button>
+        {% if search %}<a href="/books/" class="btn btn-outline">✕ Clear</a>{% endif %}
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin: Table view -->
+  {% if is_admin %}
+    <div class="card">
+      <div class="card-header">
+        <span class="card-header-title">All Books <span class="badge badge-blue">{{ books|length }}</span></span>
+      </div>
+      {% if books %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for book in books %}
+            <tr>
+              <td><span class="badge badge-blue">#{{ book.id }}</span></td>
+              <td><strong>{{ book.title }}</strong></td>
+              <td>{{ book.author }}</td>
+              <td><span class="price">${{ book.price }}</span></td>
+              <td>{% if book.stock > 0 %}<span class="badge badge-green">{{ book.stock }}</span>{% else %}<span class="badge badge-red">Out of stock</span>{% endif %}</td>
+              <td>
+                <div class="actions-cell">
+                  <a href="/books/{{ book.id }}/edit/" class="btn btn-outline btn-sm">✏️ Edit</a>
+                  <form method="POST" action="/books/{{ book.id }}/delete/" style="display:inline;" onsubmit="return confirm('Delete this book?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">🗑 Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="icon">📭</div><p>No books found{% if search %} for "{{ search }}"{% endif %}.</p><a href="/books/add/" class="btn btn-success">Add First Book</a></div>
+      {% endif %}
+    </div>
+
+  <!-- Customer: Card grid view -->
+  {% else %}
+    {% if books %}
+    <div class="book-grid">
+      {% for book in books %}
+      <div class="book-card">
+        <div class="book-card-cover">📖</div>
+        <div class="book-card-body">
+          <div class="book-card-title">{{ book.title }}</div>
+          <div class="book-card-author">{{ book.author }}</div>
+          {% if book.stock > 0 %}<span class="badge badge-green">In Stock ({{ book.stock }})</span>{% else %}<span class="badge badge-red">Out of Stock</span>{% endif %}
+        </div>
+        <div class="book-card-footer">
+          <span class="price">${{ book.price }}</span>
+          {% if book.stock > 0 %}
+          <form method="POST" action="/books/{{ book.id }}/add-to-cart/">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-sm">🛒 Add</button>
+          </form>
+          {% else %}
+          <button class="btn btn-outline btn-sm" disabled>Unavailable</button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="icon">📭</div><p>No books found{% if search %} for "{{ search }}"{% endif %}.</p></div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; background: #f5f5f5; }
+    h1, h2 { color: #333; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    th { background: #007bff; color: white; padding: 12px; text-align: left; }
+    td { padding: 10px 12px; border-bottom: 1px solid #eee; }
+    tr:last-child td { border-bottom: none; }
+    a { color: #007bff; text-decoration: none; margin-right: 8px; }
+    .nav { margin-bottom: 20px; }
+    .nav a { display: inline-block; padding: 8px 16px; background: #6c757d; color: white; border-radius: 4px; margin-right: 8px; }
+    .btn { display: inline-block; padding: 8px 16px; background: #28a745; color: white; border-radius: 4px; text-decoration: none; }
+    .empty { background: white; padding: 20px; border-radius: 8px; text-align: center; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="/">🏠 Home</a>
+    {% if is_admin %}
+    <a href="/books/add/" style="background:#28a745">➕ Add Book</a>
+    <a href="/customers/">👤 Customers</a>
+    {% else %}
+    <a href="/cart/{{ current_customer_id }}/">🛒 My Cart</a>
+    {% endif %}
+    <a href="/logout/" style="background:#dc3545">🚪 Logout</a>
+  </div>
+  {% if messages %}
+    {% for message in messages %}
+      <div class="empty" style="margin-bottom:16px;">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  <h1>📖 Book List</h1>
+  {% if books %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Title</th><th>Author</th><th>Price</th><th>Stock</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td>{{ book.id }}</td>
+        <td>{{ book.title }}</td>
+        <td>{{ book.author }}</td>
+        <td>${{ book.price }}</td>
+        <td>{{ book.stock }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    No books found.
+    {% if is_admin %}
+      <a href="/books/add/">Add the first book</a>.
+    {% endif %}
+  </div>
+  {% endif %}
+</body>
+</html>
